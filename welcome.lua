@@ -24,6 +24,9 @@ if not Addon then return; end
 -- ADD AN ENTRY AS PART OF RELEASING -- see CLAUDE.md's Releasing section.
 -- A version with no entry still shows the update note, just without bullets.
 local RELEASE_NOTES = {
+    ["1.15"] = {
+        "Ready for patch 12.1.7.",
+    },
     ["1.14"] = {
         "New Dressing Room page (/avatar): try on any appearance in the game, collected or not, and whole armour sets.",
         "Save what you make as a look and wear it on your avatar from the Outfits page, per specialization too. Looks are shared by all your characters.",
