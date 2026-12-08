@@ -1,8 +1,8 @@
 Avatar Continued Changelog
 ==========================
 
-V1.15 (2026-12-01)
+V1.16 (2026-12-08)
 
 Changed:
 
-- Ready for patch 12.1.7.
+- Lists patch 12.1.7 only. 12.1.5 is no longer in the game.
