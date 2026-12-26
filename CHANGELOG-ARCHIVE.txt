@@ -10,6 +10,12 @@ deleted. This file is in the .pkgmeta ignore list, so it never ships.
 Avatar Continued 1.0 to 1.6 shipped before this repository existed and have no
 notes here.
 
+V1.16 (2026-12-08)
+
+Changed:
+
+- Lists patch 12.1.7 only. 12.1.5 is no longer in the game.
+
 V1.15 (2026-12-01)
 
 Changed:

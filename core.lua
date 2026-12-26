@@ -121,6 +121,7 @@ function Addon:OnInitialize()
 				achievement = 69,  -- Dance
 				levelUp = 48,      -- Spell Cast
 				death = 1,         -- Death
+				lust = 69,         -- Dance, held for LUST_SECONDS (Addon:CheckLust)
 			},
 			cameraZoomByRace = {},
 
@@ -967,6 +968,11 @@ end
 
 local NATURALLY_LOOPING_ANIMS = { [0]=true, [4]=true, [69]=true };
 
+-- The pose to hold: the lust reaction while it runs, else the chosen one.
+function Addon:CurrentPose()
+	return self._lustAnim or (self.db.profile.animation or 0);
+end
+
 function Addon:ApplyAnimation()
 	-- Dead (a death reaction): every model refresh comes through here, and
 	-- must not stand the avatar back up until you are alive again.
@@ -975,7 +981,7 @@ function Addon:ApplyAnimation()
 		AvatarModelFrame:SetAnimation(6); -- Dead
 		return;
 	end
-	local anim = Addon.db.profile.animation or 0;
+	local anim = Addon:CurrentPose();
 	AvatarModelFrame:SetAnimation(anim);
 	if not NATURALLY_LOOPING_ANIMS[anim] then
 		AvatarModelFrame:SetScript("OnAnimFinished", function(self)
@@ -988,7 +994,7 @@ function Addon:ApplyAnimation()
 			self._avatarAnimRestartQueued = true;
 			C_Timer.After(0, function()
 				self._avatarAnimRestartQueued = nil;
-				if (Addon.db.profile.animation or 0) == anim then
+				if Addon:CurrentPose() == anim then
 					self:SetAnimation(anim);
 				end
 			end);
@@ -1037,6 +1043,89 @@ function Addon:EndDeathReaction()
 	self._deadHold = nil;
 	self._reactionToken = nil;
 	self:ApplyAnimation();
+end
+
+-- ============================================================================
+-- Bloodlust reaction: hold an animation for the 40s that lust lasts.
+-- ============================================================================
+-- Lust itself is not watched but the debuff it leaves is: every lust buff has
+-- one, and the debuffs are NeverSecret, so they stay readable in combat where
+-- every other aura goes blank (SquizzFrames' Sated blacklist relies on the
+-- same thing). Retail IDs from SquizzFrames' curatedDebuffBlacklist, plus the
+-- two WoW Forever Sated IDs; an ID the client lacks just never matches.
+local LUST_DEBUFFS = {
+	57723,   -- Exhaustion (Heroism)
+	57724,   -- Sated (Bloodlust)
+	80354,   -- Temporal Displacement (Time Warp)
+	95809,   -- Insanity (Ancient Hysteria)
+	160455,  -- Fatigued (Netherwinds)
+	264689,  -- Fatigued (Primal Rage)
+	390435,  -- Exhaustion (Fury of the Aspects)
+	428628,  -- Exhaustion (variant)
+	470085, 1243845, -- Sated (WoW Forever)
+};
+local LUST_SECONDS = 40;
+
+-- true or false when knowable, nil when not. Unlike PlayerHasAura this does
+-- NOT give up while auras are secret: it asks each spell, and a NeverSecret
+-- one answers then too. IDs this client lacks or cannot read are skipped;
+-- only when NONE could be read is the answer unknown.
+local function SpellExists(id)
+	if C_Spell and C_Spell.DoesSpellExist then return C_Spell.DoesSpellExist(id); end
+	return true;
+end
+local function AuraSecret(id)
+	if not (C_Secrets and C_Secrets.ShouldSpellAuraBeSecret) then return false; end
+	local ok, secret = pcall(C_Secrets.ShouldSpellAuraBeSecret, id);
+	return not ok or secret == true;
+end
+function Addon:LustDebuffUp()
+	local readable = 0;
+	for _, id in ipairs(LUST_DEBUFFS) do
+		if SpellExists(id) and not AuraSecret(id) then
+			local ok, aura = pcall(C_UnitAuras.GetPlayerAuraBySpellID, id);
+			if ok then
+				if aura ~= nil then return true; end
+				readable = readable + 1;
+			end
+		end
+	end
+	if readable == 0 then return nil; end
+	return false;
+end
+
+-- Called on every player UNIT_AURA and on each loading screen. Starts only on
+-- a KNOWN not-there -> there change, so a /reload or zone-in while Sated (whose
+-- first reading has nothing before it) never replays it.
+local lastLust = nil;
+function Addon:CheckLust()
+	local up = self:LustDebuffUp();
+	if up == nil then return; end
+	local was = lastLust;
+	lastLust = up;
+	if up and was == false then self:StartLustReaction(); end
+end
+
+function Addon:StartLustReaction()
+	local r = self.db and self.db.profile and self.db.profile.reactions;
+	if not (r and r.enabled) then return; end
+	local anim = r.lust;
+	if not anim or anim < 0 then return; end
+	local token = (self._lustToken or 0) + 1;
+	self._lustToken = token;
+	self._lustAnim = anim;
+	-- Takes over from any one-off reaction in progress; death still wins
+	-- (ApplyAnimation keeps lying down while _deadHold is set).
+	self._reactionToken = nil;
+	if AvatarModelFrame and AvatarModelFrame:IsShown() then self:ApplyAnimation(); end
+	C_Timer.After(LUST_SECONDS, function()
+		if self._lustToken ~= token then return; end
+		self._lustAnim = nil;
+		-- A one-off reaction playing right now returns to the pose itself.
+		if not self._reactionToken and AvatarModelFrame and AvatarModelFrame:IsShown() then
+			self:ApplyAnimation();
+		end
+	end);
 end
 
 -- The reaction configured for `event` ("keystone", "achievement", ...).

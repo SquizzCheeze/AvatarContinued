@@ -1,8 +1,11 @@
 Avatar Continued Changelog
 ==========================
 
-V1.16 (2026-12-08)
+V1.17
 
-Changed:
+New:
 
-- Lists patch 12.1.7 only. 12.1.5 is no longer in the game.
+- Bloodlust reaction: your avatar dances (or does any animation you pick)
+  for the 40 seconds lust lasts. It starts when you get the Sated debuff, or
+  Exhaustion, Temporal Displacement or Fatigued, and works in combat. Choose
+  it under Animation > Bloodlust / Heroism, or pick None to turn it off.

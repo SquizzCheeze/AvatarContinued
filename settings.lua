@@ -78,6 +78,9 @@ local ANIMATION_OPTIONS = {
 local REACTION_OPTIONS = { { text = "None", value = -1 } };
 for _, o in ipairs(ANIMATION_OPTIONS) do REACTION_OPTIONS[#REACTION_OPTIONS + 1] = o; end
 REACTION_OPTIONS[#REACTION_OPTIONS + 1] = { text = "Death", value = 1 };
+-- Bloodlust holds its animation for 40s, so lying down is not offered.
+local LUST_OPTIONS = { { text = "None", value = -1 } };
+for _, o in ipairs(ANIMATION_OPTIONS) do LUST_OPTIONS[#LUST_OPTIONS + 1] = o; end
 
 -- ============================================================================
 -- Setting Variable Registry
@@ -120,6 +123,7 @@ local SETTING_META = {
     avatar_react_achievement = { dbPath = "reactions.achievement", type = "Number",  default = 69 },
     avatar_react_levelup     = { dbPath = "reactions.levelUp",     type = "Number",  default = 48 },
     avatar_react_death       = { dbPath = "reactions.death",       type = "Number",  default = 1 },
+    avatar_react_lust        = { dbPath = "reactions.lust",        type = "Number",  default = 69 },
     -- LIGHTING
     avatar_light_yaw     = { dbPath = "light.dya",     type = "Number",  default = 0 },
     avatar_light_pitch   = { dbPath = "light.dza",     type = "Number",  default = -10 },
@@ -1634,7 +1638,7 @@ function Addon:BuildAnimationSettings(parent, sy)
 
     -- Reactions: a one-off animation on an event, then back to the pose above.
     local reactCB = CreateAVCheckbox(parent, "avatar_react_enabled", "React to events",
-        "Play an animation when something happens (a finished key, an achievement, a level, your death), then go back to your pose. /avatar anim <id> tries any animation.");
+        "Play an animation when something happens (a finished key, an achievement, a level, your death, Bloodlust), then go back to your pose. /avatar anim <id> tries any animation.");
     reactCB:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, sy);
     sy = sy - 34;
 
@@ -1648,6 +1652,12 @@ function Addon:BuildAnimationSettings(parent, sy)
         dd:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, sy);
         sy = sy - 52;
     end
+
+    local lustDD = CreateAVDropdown(parent, "avatar_react_lust", "Bloodlust / Heroism",
+        "The animation to play while lust is up: it starts when you get the Sated (or Exhaustion, Temporal Displacement, ...) debuff and runs for 40 seconds, in combat too.",
+        LUST_OPTIONS);
+    lustDD:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, sy);
+    sy = sy - 52;
 
     CreateDivider(parent, sy);
     sy = sy - 16;

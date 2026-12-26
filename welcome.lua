@@ -24,6 +24,9 @@ if not Addon then return; end
 -- ADD AN ENTRY AS PART OF RELEASING -- see CLAUDE.md's Releasing section.
 -- A version with no entry still shows the update note, just without bullets.
 local RELEASE_NOTES = {
+    ["1.17"] = {
+        "Your avatar now dances for the 40 seconds of Bloodlust or Heroism, in combat too. Pick another animation, or None, under Animation in /avatar.",
+    },
     ["1.15"] = {
         "Ready for patch 12.1.7.",
     },

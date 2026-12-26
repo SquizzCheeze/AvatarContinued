@@ -74,6 +74,9 @@ function Addon:LOADING_SCREEN_DISABLED()
 	-- this is the natural second chance. Harmless if setup already succeeded.
 	Addon:RetryModelSetup(AvatarModelFrame);
 	Addon:RefreshAvatar();
+	-- First reading for the Bloodlust reaction, so a lust that lands before
+	-- any other aura change still has a "not Sated" reading to change from.
+	Addon:CheckLust();
 end
 
 function Addon:PLAYER_EQUIPMENT_CHANGED(event, slot_id, hasItem)
@@ -95,6 +98,10 @@ end
 local lastUndressAura = nil;
 function Addon:UNIT_AURA(event, unit_id)
 	if unit_id ~= "player" then return; end
+
+	-- Bloodlust reaction (core.lua). Before the undress check, which bails
+	-- early whenever auras are secret.
+	Addon:CheckLust();
 
 	-- nil means auras are secret right now and the answer is unknown. Leave the
 	-- model as it is rather than guessing (see Addon:PlayerHasAura).
