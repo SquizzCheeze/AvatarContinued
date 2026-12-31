@@ -73,6 +73,7 @@ If you enjoy using Avatar Continued, consider supporting development on
 - **[SquizzTalents](https://www.curseforge.com/projects/1705647)** — all your talent builds in one list, with a reminder when your build doesn't match the content
 - **[DPS Report](https://www.curseforge.com/projects/1504877)** — a lightweight damage meter with spell breakdowns and an end-of-key MVP summary
 - **[KSLBestDungeon](https://www.curseforge.com/projects/1599575)** — ranks Mythic+ dungeons by how many of your KeystoneLoot favorites drop there
+- **[SquizzHood: Housing Companion](https://www.curseforge.com/projects/1922706)** — every neighbourhood endeavour in one window, one-click visits, and a decor shopping list that routes you to the vendor
 
 ## License
 
