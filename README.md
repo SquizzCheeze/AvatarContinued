@@ -55,10 +55,12 @@ Settings are also reachable from Options > AddOns > Avatar Continued.
 None to install. The Ace3 libraries it uses (LibStub, CallbackHandler, AceAddon,
 AceDB, AceEvent) are bundled in `libs/`.
 
-## Releases
+## Credits
 
-Published to [CurseForge](https://www.curseforge.com/projects/1533608) (project
-1533608) from tagged versions of this repository.
+- **Sonaza** wrote the original Avatar addon. Avatar Continued carries it on
+  with their permission.
+- Bundled libraries: Ace3 (LibStub, CallbackHandler, AceAddon, AceDB,
+  AceEvent), each under its own licence.
 
 ## Support
 
