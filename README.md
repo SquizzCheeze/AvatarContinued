@@ -59,6 +59,8 @@ AceDB, AceEvent) are bundled in `libs/`.
 
 - **Sonaza** wrote the original Avatar addon. Avatar Continued carries it on
   with their permission.
+- **Kelli** suggested many of Avatar Continued's features. Massive thanks,
+  Kelli!
 - Bundled libraries: Ace3 (LibStub, CallbackHandler, AceAddon, AceDB,
   AceEvent), each under its own licence.
 
